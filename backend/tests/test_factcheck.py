@@ -1,6 +1,6 @@
 import pytest
 
-from app.agent.factcheck import find_problem, take_citations
+from app.agent.factcheck import find_problem, take_citations, tidy
 
 EVIDENCE = "Fee ₹20,060 incl. GST. Contact support@alumnx.com, alumnx.com/jobs, +91 99490 14298"
 
@@ -43,9 +43,19 @@ def test_alumnx_facts_need_a_citation_after_a_search():
     assert find_problem("The Accelerator covers it in Week 2 [S18].", evidence, True) is None
 
 
+def test_honest_no_answer_needs_no_citation():
+    reply = "I don’t have the refund policy for the Accelerator. Write to support@alumnx.com."
+    assert find_problem(reply, EVIDENCE, searched=True) is None
+    assert find_problem("I don't have that, but the Accelerator costs ₹9,000.", EVIDENCE, True)
+
+
 def test_invented_week_is_caught():
     reply = "The Accelerator covers LangGraph in Weeks 4-5 [S18]."
     assert "Week" in find_problem(reply, "Week 2: LangGraph", searched=True)
+
+
+def test_invisible_characters_do_not_hide_a_citation():
+    assert tidy("It starts in January [\u200bS11].") == "It starts in January [S11]."
 
 
 def test_citations_are_removed_and_collected():

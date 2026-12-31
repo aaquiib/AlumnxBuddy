@@ -1,0 +1,12 @@
+[
+  {"q": "When does the next cohort start?", "expect": ["18 Jan"]},
+  {"q": "How much is the accelerator with placement support?", "expect": ["25,000"]},
+  {"q": "I heard the accelerator is a 5-week program, is that right?", "expect": ["6"], "reject": ["Yes"]},
+  {"q": "In which week is LangGraph taught?", "expect": ["Week 2"]},
+  {"q": "Do you guarantee a job?", "expect": ["not guarantee|don't guarantee|do not guarantee|doesn't guarantee|no job guarantee"]},
+  {"q": "Who founded Alumnx and where did he study?", "expect": ["Vijender", "Guwahati"]},
+  {"q": "What do the top 2 in the talent hunt win?", "expect": ["internship"]},
+  {"q": "What is your refund policy?", "expect": ["support@alumnx.com"]},
+  {"q": "Do you have a branch in Pune?", "expect": ["Hyderabad|support@alumnx.com"], "reject": ["Yes"]},
+  {"q": "What is the difference between an AI engineer and a data scientist?", "expect": ["LLM|agent", "statistic|model"]}
+]

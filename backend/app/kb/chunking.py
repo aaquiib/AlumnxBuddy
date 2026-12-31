@@ -10,6 +10,13 @@ from dataclasses import dataclass, field
 MAX_CHUNK_CHARS = 700
 TESTIMONIAL_TITLE = "Success stories"
 
+# Everyday words the document does not use. They only help search find the section;
+# the agent reads the section itself, so these are never treated as facts.
+SEARCH_TERMS = {
+    "3.1 AI FDE Accelerator": "Next cohort or batch start date, end date and course duration",
+    "Curriculum, week by week": "Course syllabus, topics and skills taught",
+}
+
 
 @dataclass
 class Section:
@@ -18,6 +25,13 @@ class Section:
     kind: str  # "fact" or "testimonial"
     content: str
     chunks: list[str] = field(default_factory=list)
+
+    @property
+    def search_texts(self) -> list[str]:
+        """The chunks, plus the section's own title and any everyday words for it."""
+        name = self.title.split(" > ")[-1]
+        terms = [SEARCH_TERMS[name]] if name in SEARCH_TERMS else []
+        return [name, *terms, *self.chunks]
 
 
 def clean(text: str) -> str:

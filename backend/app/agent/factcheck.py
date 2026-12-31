@@ -15,6 +15,21 @@ ALUMNX_FACT = re.compile(
     r"₹|\baccelerator\b|\bmentorship\b|\bcohort\b|\bvijender\b|\btalent hunt\b", re.IGNORECASE
 )
 
+# An honest "I don't have that information" has nothing to cite.
+NOT_KNOWN = re.compile(
+    r"\b(?:don['’]t|do not|doesn['’]t|does not|couldn['’]t|could not|can['’]t|cannot)\s+"
+    r"(?:\w+\s+)?(?:have|find|see|mention|include|confirm)\b",
+    re.IGNORECASE,
+)
+
+
+# Models sometimes add zero-width characters, which would hide a citation from the checks.
+INVISIBLE = re.compile("[\u200b-\u200d\u2060\ufeff]")
+
+
+def tidy(reply: str) -> str:
+    return INVISIBLE.sub("", reply).strip()
+
 
 def _digits(text: str) -> str:
     return re.sub(r"\D", "", text)
@@ -32,7 +47,8 @@ def find_problem(reply: str, evidence: str, searched: bool) -> str | None:
     """Returns why the reply cannot be sent, or None. `evidence` is all text it may rely on."""
     if not searched and ALUMNX_FACT.search(reply):
         return "it states facts about Alumnx without calling search_knowledge_base first"
-    if searched and ALUMNX_FACT.search(reply) and not CITATION.search(reply):
+    cited = CITATION.search(reply) or NOT_KNOWN.search(reply)
+    if searched and ALUMNX_FACT.search(reply) and not cited:
         return (
             "it states facts about Alumnx without citing a section like [S12]. If no section "
             "supports a statement, remove it or say you don't have that information"

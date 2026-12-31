@@ -1,5 +1,5 @@
 from app.config import ROOT
-from app.kb.chunking import load_sections
+from app.kb.chunking import SEARCH_TERMS, load_sections
 
 SECTIONS = load_sections((ROOT / "backend/data/knowledge_base.md").read_text(encoding="utf-8"))
 CHUNKS = [c for s in SECTIONS for c in s.chunks]
@@ -33,6 +33,11 @@ def test_section_titles_show_their_parents():
         s.title == "3. Our programs and curriculum > 3.1 AI FDE Accelerator > The two plans"
         for s in SECTIONS
     )
+
+
+def test_every_search_term_belongs_to_a_real_section():
+    names = {s.title.split(" > ")[-1] for s in SECTIONS}
+    assert set(SEARCH_TERMS) <= names
 
 
 def test_no_markdown_left_in_chunks():

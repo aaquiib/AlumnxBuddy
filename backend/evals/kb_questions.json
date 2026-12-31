@@ -35,5 +35,8 @@
   {"q": "skills taught in accelerator", "section": "Curriculum, week by week"},
   {"q": "course syllabus", "section": "Curriculum, week by week"},
   {"q": "Does the accelerator cover LangGraph, TypeScript and AWS?", "section": "Curriculum, week by week"},
-  {"q": "What topics will I learn each week?", "section": "Curriculum, week by week"}
+  {"q": "What topics will I learn each week?", "section": "Curriculum, week by week"},
+  {"q": "next cohort start date Alumnx", "section": "3.1 AI FDE Accelerator"},
+  {"q": "upcoming batch dates", "section": "3.1 AI FDE Accelerator"},
+  {"q": "course duration", "section": "3.1 AI FDE Accelerator"}
 ]

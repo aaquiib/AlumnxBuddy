@@ -11,7 +11,7 @@ from langgraph.graph import END, START, StateGraph
 
 from app import llm
 from app.agent import tools
-from app.agent.factcheck import find_problem, take_citations
+from app.agent.factcheck import find_problem, take_citations, tidy
 from app.agent.prompts import RETRY, SUPPORT, SYSTEM
 from app.agent.tools import Turn
 from app.config import get_settings
@@ -67,9 +67,9 @@ def _evidence(state: State) -> str:
 
 
 async def check(state: State) -> dict:
-    reply = state["messages"][-1].text
+    reply = tidy(state["messages"][-1].text)
     problem = find_problem(reply, _evidence(state), state["turn"].searched_kb)
-    if not reply.strip():
+    if not reply:
         problem = "it was empty"
     if problem:
         log.warning("Reply rejected: %s", problem)
@@ -122,6 +122,6 @@ async def answer(
     if state["problem"]:
         turn.cards = []
         return Reply(FALLBACK, [])
-    reply, cited = take_citations(state["messages"][-1].text)
+    reply, cited = take_citations(tidy(state["messages"][-1].text))
     sources = [turn.passages[i].title for i in cited if i in turn.passages]
     return Reply(reply, sources)
