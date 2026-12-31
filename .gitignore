@@ -21,3 +21,7 @@ resumes/
 # Local tooling
 .claude/
 .vscode/
+
+# Hackathon guide and submission material
+*.pdf
+submission-docs/
