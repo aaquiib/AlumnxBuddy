@@ -175,7 +175,7 @@ async def _reply_to_resume(data: bytes, turn: Turn) -> graph.Reply:
     if all(card.stretch for card in cards):
         return graph.Reply(
             f"{intro}\n\nI didn't find a strong match on the portal, which mostly lists AI and "
-            "software jobs. These are the closest options, and each would be a stretch.",
+            "software jobs. Here is the closest I found, but it would be a stretch.",
             [],
         )
     return graph.Reply(
