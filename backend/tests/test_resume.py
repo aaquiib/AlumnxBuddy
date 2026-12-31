@@ -3,7 +3,14 @@ from io import BytesIO
 import pytest
 from docx import Document
 
-from app.resume import ResumeError, read_text, remove_contact_details
+from app.resume import (
+    ExtractedProfile,
+    ResumeError,
+    ShownSkill,
+    proven_skills,
+    read_text,
+    remove_contact_details,
+)
 
 
 def test_contact_details_are_removed_but_dates_and_city_stay():
@@ -31,3 +38,24 @@ def test_word_resume_text_includes_tables():
 def test_unreadable_files_give_a_helpful_message(data):
     with pytest.raises(ResumeError):
         read_text(data)
+
+
+def test_project_skills_need_proof_from_the_resume():
+    resume = "Skills: Python, Docker. Built a chatbot that answers from\n policy documents."
+    found = ExtractedProfile(
+        is_resume=True,
+        skills=["Python", "Docker"],
+        shown_skills=[
+            ShownSkill(skill="RAG", evidence="Built a chatbot that answers from policy documents"),
+            ShownSkill(skill="Kubernetes", evidence="Deployed services on Kubernetes"),
+            ShownSkill(skill="Python", evidence="Built a chatbot that answers from"),
+            ShownSkill(skill="Leadership", evidence="Built"),
+        ],
+        years_experience=2,
+        target_roles=[],
+        qualifications=[],
+        city="",
+        country="",
+        summary="",
+    )
+    assert proven_skills(found, resume) == ["RAG"]

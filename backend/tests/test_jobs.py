@@ -118,3 +118,12 @@ def test_skill_gaps_are_ordered_by_how_many_jobs_ask():
 def test_related_skills_are_not_reported_missing():
     result = score(job(skills=["SQL", "JavaScript", "Go"]), Profile(skills=["Postgres", "React"]))
     assert result.missing_skills == ["Go"]
+
+
+def test_weak_matches_are_hidden_or_marked_as_a_stretch():
+    accountant = Profile(
+        skills=["Tally"], years_experience=4, target_roles=["Accountant"], country="India"
+    )
+    assert rank([job(experience="", skills=[])], accountant) == []
+    (closest,) = rank([job(skills=["Tally", "Excel", "SAP", "Audit"])], accountant)
+    assert closest.stretch

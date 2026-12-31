@@ -11,6 +11,8 @@ WEIGHTS = {"skills": 50, "experience": 20, "role": 15, "location": 15}
 MIN_SKILLS = 4  # a job listing one skill cannot get full marks for that one match
 MAX_YEARS_SHORT = 2  # asking for more extra years than this is a stretch
 MAX_YEARS_OVER = 3
+GOOD_SCORE = 45  # below this a job is only a stretch
+MIN_SCORE = 35  # below this a job is not worth showing
 TOP_JOBS = 5
 ENOUGH_GOOD_JOBS = 3
 
@@ -51,6 +53,7 @@ class Profile(BaseModel):
     """What we keep from a resume. It has no name or contact details."""
 
     skills: list[str] = []
+    skills_from_projects: list[str] = []  # also in skills; described in the resume, not listed
     years_experience: float | None = None
     target_roles: list[str] = []
     qualifications: list[str] = []
@@ -156,7 +159,7 @@ def score(job: Job, profile: Profile) -> RankedJob | None:
     return RankedJob(
         job=job,
         score=round(total),
-        stretch=stretch,
+        stretch=stretch or total < GOOD_SCORE,
         matched_skills=matched,
         missing_skills=missing,
         notes=notes,
@@ -165,7 +168,7 @@ def score(job: Job, profile: Profile) -> RankedJob | None:
 
 def rank(jobs: list[Job], profile: Profile) -> list[RankedJob]:
     unique = {job.link: job for job in jobs}.values()
-    ranked = [r for job in unique if (r := score(job, profile))]
+    ranked = [r for job in unique if (r := score(job, profile)) and r.score >= MIN_SCORE]
     ranked.sort(key=lambda r: -r.score)
     good = [r for r in ranked if not r.stretch][:TOP_JOBS]
     if len(good) < ENOUGH_GOOD_JOBS:

@@ -159,6 +159,8 @@ async def _reply_to_resume(data: bytes, turn: Turn) -> graph.Reply:
         f"Thanks for sharing your resume! I see {experience}, "
         f"with skills like *{', '.join(turn.profile.skills[:4])}*."
     )
+    if shown := turn.profile.skills_from_projects:
+        intro += f" Your projects also show *{', '.join(shown)}*, so I counted that too."
     try:
         cards = await find_matches(turn.profile)
     except PortalError:
@@ -170,6 +172,12 @@ async def _reply_to_resume(data: bytes, turn: Turn) -> graph.Reply:
     if not cards:
         return graph.Reply(f"{intro}\n\nI couldn't find an open job that fits right now.", [])
     turn.cards = turn.recommended = cards
+    if all(card.stretch for card in cards):
+        return graph.Reply(
+            f"{intro}\n\nI didn't find a strong match on the portal, which mostly lists AI and "
+            "software jobs. These are the closest options, and each would be a stretch.",
+            [],
+        )
     return graph.Reply(
         f"{intro}\n\nHere are {len(cards)} jobs worth a look. "
         "You can ask me which skills to focus on for them.",
