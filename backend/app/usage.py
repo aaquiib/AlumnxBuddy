@@ -14,7 +14,6 @@ PRICES = {
     "gemini-3.5-flash-lite": (0.30, 2.50),
     "gemini-3.1-flash-lite": (0.25, 1.50),
     "gemini-3.8-flash": (1.50, 7.50),
-    "gemini-embedding-2": (0.20, 0.0),
 }
 
 

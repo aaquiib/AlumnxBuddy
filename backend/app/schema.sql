@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS kb_chunks (
     id          int PRIMARY KEY,
     section_id  int NOT NULL REFERENCES kb_sections(id) ON DELETE CASCADE,
     content     text NOT NULL,
-    embedding   vector(768) NOT NULL,
+    embedding   vector(384) NOT NULL,
     search      tsvector NOT NULL
 );
 CREATE INDEX IF NOT EXISTS kb_chunks_search ON kb_chunks USING gin (search);

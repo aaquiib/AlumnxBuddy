@@ -9,13 +9,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app import db, usage
+from app import db
 from app.config import ROOT
 from app.kb.chunking import load_sections
 from app.kb.embeddings import embed_chunk_texts
 from app.kb.search import to_vector
-
-BATCH = 50
 
 
 async def main() -> None:
@@ -23,10 +21,7 @@ async def main() -> None:
     sections = load_sections(markdown)
     chunks = [(s, text) for s in sections for text in s.chunks]
 
-    calls = usage.start()
-    vectors: list[list[float]] = []
-    for i in range(0, len(chunks), BATCH):
-        vectors += await embed_chunk_texts([(s.title, t) for s, t in chunks[i : i + BATCH]])
+    vectors = await embed_chunk_texts([(s.title, text) for s, text in chunks])
 
     await db.connect()
     await db.create_tables()
@@ -45,8 +40,7 @@ async def main() -> None:
             ],
         )
     await db.close()
-    cost = sum(c.cost_usd for c in calls)
-    print(f"Loaded {len(sections)} sections and {len(chunks)} chunks for ${cost:.5f}")
+    print(f"Loaded {len(sections)} sections and {len(chunks)} chunks")
 
 
 if __name__ == "__main__":

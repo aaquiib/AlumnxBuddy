@@ -23,8 +23,7 @@ class Settings(BaseSettings):
     # Names starting with "gemini" use the Gemini key, all others use Groq.
     agent_models: str = "openai/gpt-oss-120b,openai/gpt-oss-20b"
     light_models: str = "openai/gpt-oss-20b,openai/gpt-oss-120b"
-    embedding_model: str = "gemini-embedding-2"
-    embedding_dim: int = 768
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
 
     max_tool_calls: int = 4
     messages_per_hour: int = 40

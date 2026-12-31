@@ -41,13 +41,20 @@ async def by_meaning(query: str) -> list[int]:
 
 
 async def by_words(query: str) -> list[int]:
-    # Any word may match (OR), so a long question is not rejected for one missing word.
+    """Any word may match, but rare words count more: "AgriGPT" matters more than "program".
+
+    Postgres has no rarity-aware ranking of its own, so it is computed here (like BM25's IDF).
+    """
     rows = await db.pool().fetch(
-        """WITH q AS (
-               SELECT replace(plainto_tsquery('english', $1)::text, '&', '|')::tsquery AS query
+        """WITH words AS (
+               SELECT word, ln((SELECT count(*) FROM kb_chunks)::float / count(c.id)) AS rarity
+               FROM unnest(tsvector_to_array(to_tsvector('english', $1))) AS word
+               JOIN kb_chunks c ON c.search @@ quote_literal(word)::tsquery
+               GROUP BY word
            )
-           SELECT section_id FROM kb_chunks, q WHERE search @@ query
-           ORDER BY ts_rank_cd(search, query) DESC, id LIMIT $2""",
+           SELECT c.section_id FROM kb_chunks c
+           JOIN words ON c.search @@ quote_literal(word)::tsquery
+           GROUP BY c.id ORDER BY sum(rarity) DESC, c.id LIMIT $2""",
         query,
         CANDIDATES,
     )
