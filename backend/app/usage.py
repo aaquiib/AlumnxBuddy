@@ -1,4 +1,4 @@
-"""Token and cost tracking. Every Gemini call is recorded with the stage that made it."""
+"""Token and cost tracking. Every model call is recorded with the stage that made it."""
 
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -6,9 +6,11 @@ from uuid import UUID
 
 from app import db
 
-# USD per 1M tokens (input, output), from the Gemini paid-tier price list.
-# Output prices include thinking tokens. gemini-3.8-flash uses its 1 January 2027 price.
+# USD per 1M tokens (input, output), from the Groq and Gemini paid price lists.
+# Output includes thinking tokens. gemini-3.8-flash uses its 1 January 2027 price.
 PRICES = {
+    "openai/gpt-oss-120b": (0.33, 0.71),
+    "openai/gpt-oss-20b": (0.17, 0.36),
     "gemini-3.5-flash-lite": (0.30, 2.50),
     "gemini-3.1-flash-lite": (0.25, 1.50),
     "gemini-3.8-flash": (1.50, 7.50),
@@ -30,7 +32,7 @@ class Call:
         return (self.input_tokens * price_in + self.output_tokens * price_out) / 1_000_000
 
 
-_calls: ContextVar[list[Call] | None] = ContextVar("gemini_calls", default=None)
+_calls: ContextVar[list[Call] | None] = ContextVar("model_calls", default=None)
 
 
 def start() -> list[Call]:

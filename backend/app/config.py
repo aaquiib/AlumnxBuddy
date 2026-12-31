@@ -12,14 +12,17 @@ ROOT = Path(__file__).resolve().parents[2]
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore")
 
+    groq_api_key: SecretStr = SecretStr("")
     gemini_api_key: SecretStr = SecretStr("")
     alumnx_mcp_url: SecretStr = SecretStr("")
     database_url: SecretStr
     session_secret: SecretStr
     dashboard_password: SecretStr
 
-    agent_model: str = "gemini-3.5-flash-lite"
-    light_model: str = "gemini-3.5-flash-lite"
+    # Tried in order: if one is rate-limited or down, the next one answers.
+    # Names starting with "gemini" use the Gemini key, all others use Groq.
+    agent_models: str = "openai/gpt-oss-120b,openai/gpt-oss-20b"
+    light_models: str = "openai/gpt-oss-20b,openai/gpt-oss-120b"
     embedding_model: str = "gemini-embedding-2"
     embedding_dim: int = 768
 
