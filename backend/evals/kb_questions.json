@@ -31,5 +31,9 @@
   {"q": "Did he work at HighRadius?", "section": "Background"},
   {"q": "Is CrewAI covered?", "section": "Curriculum, week by week"},
   {"q": "capacitor label checking", "section": "5.4 Capacitor label checking and counting with computer vision"},
-  {"q": "LangSmith and Ragas", "section": "What you will be able to do"}
+  {"q": "LangSmith and Ragas", "section": "What you will be able to do"},
+  {"q": "skills taught in accelerator", "section": "Curriculum, week by week"},
+  {"q": "course syllabus", "section": "Curriculum, week by week"},
+  {"q": "Does the accelerator cover LangGraph, TypeScript and AWS?", "section": "Curriculum, week by week"},
+  {"q": "What topics will I learn each week?", "section": "Curriculum, week by week"}
 ]

@@ -71,6 +71,12 @@ async def _first_working(stage: str, names: str, build: Any, messages: list[Base
     raise ModelUnavailableError(stage)
 
 
+def _structured(model: BaseChatModel, schema: type[BaseModel]) -> Any:
+    # Without strict mode, Groq's models sometimes repeat the schema instead of filling it in.
+    strict = {"strict": True} if isinstance(model, ChatGroq) else {}
+    return model.with_structured_output(schema, method="json_schema", include_raw=True, **strict)
+
+
 async def chat(messages: list[BaseMessage], tools: list | None = None) -> AIMessage:
     """The agent's own turn. It may answer or ask for a tool."""
     return await _first_working(
@@ -89,6 +95,6 @@ async def extract[T: BaseModel](
     return await _first_working(
         stage,
         settings.agent_models if strong else settings.light_models,
-        lambda model: model.with_structured_output(schema, method="json_schema", include_raw=True),
+        lambda model: _structured(model, schema),
         messages,
     )

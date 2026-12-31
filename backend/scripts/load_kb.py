@@ -19,7 +19,8 @@ from app.kb.search import to_vector
 async def main() -> None:
     markdown = (ROOT / "backend/data/knowledge_base.md").read_text(encoding="utf-8")
     sections = load_sections(markdown)
-    chunks = [(s, text) for s in sections for text in s.chunks]
+    # The section's own title is searchable too, so "syllabus" can find "Curriculum".
+    chunks = [(s, text) for s in sections for text in [s.title.split(" > ")[-1], *s.chunks]]
 
     vectors = await embed_chunk_texts([(s.title, text) for s, text in chunks])
 

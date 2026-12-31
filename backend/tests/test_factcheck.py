@@ -16,7 +16,7 @@ EVIDENCE = "Fee ₹20,060 incl. GST. Contact support@alumnx.com, alumnx.com/jobs
     ],
 )
 def test_supported_replies_pass(reply):
-    assert find_problem(reply, EVIDENCE, searched=True) is None
+    assert find_problem(f"{reply} [S1]", EVIDENCE, searched=True) is None
 
 
 @pytest.mark.parametrize(
@@ -29,12 +29,23 @@ def test_supported_replies_pass(reply):
     ],
 )
 def test_invented_details_are_caught(reply, problem):
-    assert problem in find_problem(reply, EVIDENCE, searched=True)
+    assert problem in find_problem(f"{reply} [S1]", EVIDENCE, searched=True)
 
 
 def test_alumnx_facts_need_a_search():
     assert find_problem("The Accelerator is 6 weeks.", "", searched=False)
     assert find_problem("Hi! How can I help you today?", "", searched=False) is None
+
+
+def test_alumnx_facts_need_a_citation_after_a_search():
+    evidence = "Week 2: Agent Frameworks, LangGraph"
+    assert "citing" in find_problem("The Accelerator covers LangGraph.", evidence, searched=True)
+    assert find_problem("The Accelerator covers it in Week 2 [S18].", evidence, True) is None
+
+
+def test_invented_week_is_caught():
+    reply = "The Accelerator covers LangGraph in Weeks 4-5 [S18]."
+    assert "Week" in find_problem(reply, "Week 2: LangGraph", searched=True)
 
 
 def test_citations_are_removed_and_collected():

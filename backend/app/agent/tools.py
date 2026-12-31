@@ -41,7 +41,8 @@ def search_knowledge_base(query: str) -> str:
     """Search the Alumnx AI Labs document. Use for any question about Alumnx: programs, fees,
     dates, schedule, curriculum, founder, contact, success stories, the FDE Talent Hunt, and its
     AI career advice. Write a complete query that makes sense without the chat, for example
-    'AI FDE Accelerator start date' and not 'when does it start'."""
+    'AI FDE Accelerator start date' and not 'when does it start'. To check if a program teaches
+    some skills, search 'Accelerator curriculum week by week' plus those skills."""
     return query
 
 

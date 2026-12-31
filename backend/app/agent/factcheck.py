@@ -9,6 +9,7 @@ LINK = re.compile(
 )
 PHONE = re.compile(r"\+?\d[\d ()-]{8,}\d")
 CITATION = re.compile(r"\s*[\[【(]\s*S\d+(?:\s*,\s*S\d+)*\s*[\]】)]")
+WEEKS = re.compile(r"\bweeks?\s*(\d+)(?:\s*(?:-|–|‑|to|and|&)\s*(\d+))?", re.IGNORECASE)
 # Words that mean the reply is stating a fact about Alumnx.
 ALUMNX_FACT = re.compile(
     r"₹|\baccelerator\b|\bmentorship\b|\bcohort\b|\bvijender\b|\btalent hunt\b", re.IGNORECASE
@@ -19,6 +20,10 @@ def _digits(text: str) -> str:
     return re.sub(r"\D", "", text)
 
 
+def _weeks(text: str) -> set[str]:
+    return {number for pair in WEEKS.findall(text) for number in pair if number}
+
+
 def _link(text: str) -> str:
     return text.lower().rstrip("/.").removeprefix("www.")
 
@@ -27,6 +32,15 @@ def find_problem(reply: str, evidence: str, searched: bool) -> str | None:
     """Returns why the reply cannot be sent, or None. `evidence` is all text it may rely on."""
     if not searched and ALUMNX_FACT.search(reply):
         return "it states facts about Alumnx without calling search_knowledge_base first"
+    if searched and ALUMNX_FACT.search(reply) and not CITATION.search(reply):
+        return (
+            "it states facts about Alumnx without citing a section like [S12]. If no section "
+            "supports a statement, remove it or say you don't have that information"
+        )
+
+    known_weeks = _weeks(evidence)
+    for week in _weeks(reply) - known_weeks:
+        return f"Week {week} is not described in the sources"
 
     known_amounts = {_digits(a) for a in AMOUNT.findall(evidence)}
     for amount in AMOUNT.findall(reply):
