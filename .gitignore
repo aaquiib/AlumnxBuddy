@@ -1,0 +1,23 @@
+# Secrets: API keys and the personal MCP link
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Frontend
+node_modules/
+dist/
+
+# Uploaded or test resumes
+uploads/
+resumes/
+
+# Local tooling
+.claude/
+.vscode/
