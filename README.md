@@ -29,6 +29,7 @@ One LangGraph agent chooses between three tools: `search_knowledge_base`, `searc
 | Embeddings run on our server through fastembed | No API cost; used 245 MB in our test, against 640 MB with PyTorch |
 | Replies are checked by code before sending | Fees, links, phone numbers and week numbers must appear in the source, and Alumnx facts need a citation |
 | Jobs are scored by code; AI only writes the reason | The same resume gets the same scores, and links always come from the portal |
+| A skill can also come from a described project, with proof | "Built a chatbot over company documents" counts as RAG, but only if the quoted proof is really in the resume |
 | A second model takes over when the first is rate-limited | The chat keeps working |
 
 ## Privacy and security
