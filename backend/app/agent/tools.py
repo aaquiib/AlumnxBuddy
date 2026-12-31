@@ -77,7 +77,9 @@ async def _search_kb(query: str, turn: Turn) -> str:
     passages = await search(query)
     turn.searched_kb = True
     turn.passages.update({p.section_id: p for p in passages})
-    return "\n\n".join(f"[S{p.section_id}] {p.title} ({p.kind})\n{p.content}" for p in passages)
+    found = "\n\n".join(f"[S{p.section_id}] {p.title} ({p.kind})\n{p.content}" for p in passages)
+    # Repeated here because models follow an instruction next to the data more reliably.
+    return f"{found}\n\nAfter every fact you use from above, write its section mark, like [S12]."
 
 
 async def _search_jobs(keyword: str, turn: Turn) -> str:

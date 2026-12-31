@@ -1,5 +1,6 @@
 """The LangGraph agent: think -> use tools -> check the reply -> send it or retry once."""
 
+import logging
 import operator
 from dataclasses import dataclass
 from datetime import date
@@ -14,6 +15,8 @@ from app.agent.factcheck import find_problem, take_citations
 from app.agent.prompts import RETRY, SUPPORT, SYSTEM
 from app.agent.tools import Turn
 from app.config import get_settings
+
+log = logging.getLogger(__name__)
 
 FALLBACK = (
     "I couldn't confirm that from the Alumnx information I have, so I'd rather not guess. "
@@ -68,6 +71,8 @@ async def check(state: State) -> dict:
     problem = find_problem(reply, _evidence(state), state["turn"].searched_kb)
     if not reply.strip():
         problem = "it was empty"
+    if problem:
+        log.warning("Reply rejected: %s", problem)
     if problem and not state["retried"]:
         note = HumanMessage(RETRY.format(problem=problem), additional_kwargs={"retry_note": True})
         return {"messages": [note], "retried": True, "problem": problem}
