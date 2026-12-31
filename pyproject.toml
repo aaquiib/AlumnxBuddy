@@ -1,5 +1,5 @@
 [project]
-name = "alumnx-agent"
+name = "alumnx-buddy"
 version = "0.1.0"
 description = "WhatsApp-style AI assistant for Alumnx AI Labs: knowledge base answers, resume-based job matching and analytics"
 requires-python = ">=3.12"
